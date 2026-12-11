@@ -1,0 +1,126 @@
+/* =====================================================================
+   GİRİŞ BÖLÜMÜ (hero): sayfa açılınca ilk görülen alan
+   ---------------------------------------------------------------------
+   İçerik sırası: "Şu an açık" rozeti → büyük başlık → açıklama → düğme
+   → kanıt satırı (Google puanı vb.) → üç özellik kartı.
+   Arkada iki süs katmanı var: ::before = ince ızgara, ::after = alttaki parlak eğri çizgi.
+   ===================================================================== */
+.hero{position:relative;overflow:hidden;padding:0;min-height:calc(100svh - 76px);display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(60% 60% at 22% 30%,rgba(210,214,222,.13),transparent 70%),var(--bg)}
+/* 100svh = telefonda adres çubuğu açıkken bile görünen ekran yüksekliği; 76px üst çubuğun yüksekliği */
+.hero>*{position:relative;z-index:1}  /* içerik süs katmanlarının üstünde kalsın */
+.hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(65% 60% at 28% 38%,#000,transparent 78%);-webkit-mask-image:radial-gradient(65% 60% at 28% 38%,#000,transparent 78%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;opacity:.55;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.55' stop-color='%23d5d8de' stop-opacity='.9'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 350 C 320 390 640 320 1200 110' fill='none' stroke='url(%23g)' stroke-width='2'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.hero-in{padding:9vh 5vw 5vh;max-width:1180px}
+.hero p{max-width:34rem;margin:2.2rem 0 2rem;font-size:1.25rem;color:var(--muted)}
+
+/* ---- "Şu an açık · Ostim OSB, Ankara" rozeti ----
+   Açık/kapalı bilgisini js/acik-kapali.js saate bakarak yazar; kapalıysa .closed sınıfı eklenir. */
+.hero-loc{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:0 0 1.6rem;padding:.45rem 1rem .45rem .8rem;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);color:var(--muted);font:500 .85rem Archivo,Arial,sans-serif;letter-spacing:.02em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero-loc b{font-weight:600;color:#6FCB7A}
+.hero-loc .sep{width:1px;height:12px;background:var(--line)}
+.hero-loc .dot{width:8px;height:8px;border-radius:50%;background:#6FCB7A;box-shadow:0 0 0 4px rgba(111,203,122,.18);animation:hpulse 2.2s ease-out infinite}
+@keyframes hpulse{0%{box-shadow:0 0 0 0 rgba(111,203,122,.55)}100%{box-shadow:0 0 0 10px rgba(111,203,122,0)}} /* yeşil nokta "nabız" atar */
+.hero-loc.closed b{color:var(--muted)}
+.hero-loc.closed .dot{background:#8C8E95;animation:none;box-shadow:0 0 0 4px rgba(140,142,149,.18)}
+
+/* ---- Büyük başlık ----
+   Yazının içi geçişli renk: arka plana renk geçişi verilir, background-clip:text ile
+   bu renk yalnızca harflerin içinde görünür, yazının kendi rengi şeffaf yapılır. */
+.hero h1{margin:0;display:flex;flex-direction:column;gap:.15em;font-size:clamp(2.3rem,6.2vw,5.2rem);line-height:.95;font-weight:800;letter-spacing:-.025em;font-stretch:100%;
+  background:linear-gradient(180deg,#FFFFFF 15%,#A9ADB5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+/* 1. satır "Mercedes-Benz": üzerinden yavaşça parıltı geçer (hsheen animasyonu) */
+.hero .h1a{display:block;font-size:clamp(2.6rem,9vw,7.4rem);font-weight:800;font-stretch:112%;
+  background:linear-gradient(100deg,#8E9299 0%,#FFFFFF 22%,#B4B8BF 40%,#FFFFFF 56%,#8E9299 80%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:hsheen 8s ease-in-out infinite}
+@keyframes hsheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+/* 2. satır "motor ve motor parçaları": ince ve daha küçük */
+.hero .h1b{font-size:clamp(1.5rem,4.6vw,3.6rem);font-weight:300;font-stretch:100%;letter-spacing:-.01em;display:block}
+.hero .hero-p{max-width:36rem;margin:2rem 0 2rem;font-size:1.2rem;line-height:1.55;color:var(--muted)}
+
+/* ---- Düğme ("Şasi numarasıyla parça sor") ---- */
+.hero-cta{display:flex;flex-wrap:wrap;gap:.8rem}
+.hero .btn,.hero .btn-ghost{padding:1rem 1.6rem}
+.hero-cta .btn,.hero-cta .btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;border-radius:10px}
+.hero-cta svg{width:20px;height:20px;flex:none}
+.hero .btn{box-shadow:0 14px 34px -14px rgba(228,230,234,.55)}
+.hero .btn svg{transition:transform .25s}.hero .btn:hover svg{transform:translateX(4px)} /* ok işareti sağa kayar */
+
+/* ---- Kayan yazı şeridi ---- */
+.hero-tick{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.hero-track{display:flex;width:max-content;animation:tick 48s linear infinite}
+.hero-track span{padding:1rem 2.4rem;font:800 1.5rem Archivo,Arial,sans-serif;font-stretch:125%;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px #6B6E76;white-space:nowrap}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---- Kanıt satırı: "★ 5,0 Google puanı · OM ve M serisi · Fiyat WhatsApp'tan" ---- */
+.hero-proof{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;margin:1.5rem 0 0;padding:0;list-style:none;color:var(--muted);font-size:.92rem}
+.hero-proof li{display:flex;align-items:center;gap:.35rem}
+.hero-proof li+li::before{content:"";width:4px;height:4px;margin-right:.9rem;border-radius:50%;background:var(--line)} /* maddeler arası nokta */
+.hero-proof b{color:var(--fg);font:700 1rem Archivo,Arial,sans-serif}
+.hero-proof .star{color:var(--fg)}
+
+/* ---- Üç özellik kartı ---- */
+.hero-feat{list-style:none;padding:0;margin:2.6rem 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;max-width:1040px}
+.hero-feat li{display:flex;gap:.9rem;align-items:flex-start;padding:1.1rem 1.15rem;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012));transition:border-color .25s,transform .25s}
+.hero-feat li:hover{border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+.hero-feat i{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);color:var(--fg)}
+.hero-feat svg{width:20px;height:20px}
+.hero-feat b{display:block;font:700 1rem/1.3 Archivo,Arial,sans-serif;color:var(--fg)}
+.hero-feat span{display:block;margin-top:.25rem;color:var(--muted);font-size:.9rem;line-height:1.45}
+
+/* ---- Açık tema ---- */
+:root[data-theme="light"] .hero{background:radial-gradient(55% 55% at 22% 30%,rgba(90,95,105,.10),transparent 70%)}
+:root[data-theme="light"] .hero::before{background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px)}
+:root[data-theme="light"] .hero h1{background:linear-gradient(180deg,#15161A 10%,#5A5D66 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+:root[data-theme="light"] .hero .h1a{background-image:linear-gradient(100deg,#15161A 0%,#5A5D66 30%,#15161A 55%,#3A3D45 80%)}
+:root[data-theme="light"] .hero-loc{background:rgba(255,255,255,.7)}
+:root[data-theme="light"] .hero-loc:not(.closed) b{color:#2D8A3E}
+:root[data-theme="light"] .hero-track span{-webkit-text-stroke-color:#9A9DA6}
+:root[data-theme="light"] .hero-tick{background:rgba(0,0,0,.02)}
+:root[data-theme="light"] .hero-feat li{background:#FFFFFF}
+:root[data-theme="light"] .hero-feat i{background:#F1F2F4;border-color:var(--line)}
+:root[data-theme="light"] .hero .btn{box-shadow:0 14px 30px -16px rgba(0,0,0,.45)}
+
+/* ---- Tablet ve telefon ---- */
+@media (max-width:760px){
+ .hero{min-height:calc(100svh - 64px)}
+ .hero-in{padding:6vh 5vw 4vh}
+ .hero .hero-p{font-size:1.05rem;margin:1.4rem 0 1.5rem}
+ .hero-cta{flex-direction:row}
+ .hero-cta .btn,.hero-cta .btn-ghost{flex:1 1 0;width:auto;text-align:center;padding:.95rem .9rem;font-size:.95rem}
+ .hero-track span{font-size:1.15rem;padding:.8rem 1.6rem}
+ .hero-proof{gap:.35rem 1rem;font-size:.85rem;margin-top:1.2rem}
+ .hero-proof li+li::before{margin-right:.6rem}
+ .hero-feat{grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin-top:1.8rem}
+ .hero-feat li{flex-direction:column;gap:.6rem;padding:.85rem .8rem;border-radius:14px}
+ .hero-feat i{width:36px;height:36px;border-radius:10px}
+ .hero-feat b{font-size:.88rem}.hero-feat span{font-size:.8rem}
+}
+/* 599px ve altı: özellik kartları alt alta, ikon solda */
+@media (max-width:599px){
+ .hero-feat{grid-template-columns:1fr;gap:.5rem}
+ .hero-feat li{flex-direction:row;align-items:center;gap:.8rem;padding:.7rem .85rem}
+ .hero-feat i{width:36px;height:36px}
+ .hero-feat b{font-size:.92rem}
+ .hero-feat span{display:block;margin-top:.1rem;font-size:.8rem;line-height:1.35}
+}
+@media (max-width:480px){
+ .hero-loc{flex-wrap:nowrap;white-space:nowrap;max-width:100%;font-size:.72rem;gap:.45rem;padding:.38rem .8rem .38rem .65rem}
+ .hero .h1a{white-space:nowrap;font-size:9.6vw;font-stretch:100%}
+ .hero-proof{gap:.35rem 1.1rem}
+ .hero-proof li+li::before{display:none}
+ .hero-proof li:nth-child(3){display:none}   /* 3. kanıt maddesi dar ekrana sığmıyor */
+ .hero-cta{flex-direction:column}
+}
+
+/* Dokunmatik cihazlar (telefon/tablet): sürekli yeniden boyama yapan efektler kapalı, sayfa akıcı kalsın */
+@media (pointer:coarse){
+ .hero .h1a{animation:none;background-position:30% 0}
+ .hero-loc .dot{animation:none}
+ .hero-loc{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse animasyonlar durur */
+@media (prefers-reduced-motion:reduce){
+ .hero-track{animation:none}
+ .hero .h1a,.hero-loc .dot{animation:none}
+ .hero-feat li{transition:none}
+}

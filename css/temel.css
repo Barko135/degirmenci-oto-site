@@ -1,0 +1,87 @@
+/* =====================================================================
+   TEMEL STİLLER: renkler, yazı tipleri, ortak düğmeler ve bölüm düzeni
+   ---------------------------------------------------------------------
+   CSS dosyaları index.html'de bu sırayla yüklenir:
+     temel → ust-menu → giris → ilanlar → motor-3d → surec
+     → parca-sor → sss → konum → alt-bilgi → whatsapp
+   Sıra önemlidir: iki kural aynı "güçte" (specificity) ise SONRA gelen kazanır.
+   Bu yüzden genel kurallar buradadır, bölümlere özel olanlar kendi dosyalarında.
+
+   Küçük CSS sözlüğü:
+     .ad        → class="ad" olan öğe          #wa  → id="wa" olan öğe
+     a b        → a'nın İÇİNDEKİ b             a>b  → a'nın doğrudan çocuğu b
+     a:hover    → fare üstündeyken             ::before / ::after → öğeye CSS ile eklenen sahte parça
+     @media (max-width:760px){…} → yalnızca ekran 760px veya daha darsa geçerli
+     var(--bg)  → aşağıda tanımlanan renk değişkenini kullan
+   ===================================================================== */
+
+/* ---- Renk değişkenleri ----
+   Sitedeki bütün renkler buradan gelir. Bir rengi değiştirmek için yalnızca burayı değiştirmek yeter.
+   Varsayılan tema KOYU (grafit). Açık tema seçilince <html data-theme="light"> olur ve
+   aşağıdaki ikinci blok aynı değişkenleri açık renklerle değiştirir. */
+:root{
+  --bg:#17191D;          /* sayfa arka planı */
+  --fg:#F2F2F3;          /* ana yazı rengi */
+  --muted:#AEB1B8;       /* soluk (ikincil) yazı */
+  --line:#33363D;        /* çizgi ve kenarlıklar */
+  --accent:#C9CCD2;      /* vurgu (odak çerçevesi, etiketler) */
+  --paper:#202227;       /* kartların zemini */
+  --panel:#1B1D22;       /* üst çubuk, motor bölümü, alt bilgi zemini */
+  --panel-fg:#F2F2F3;
+  --panel-accent:#E4E6EA;
+  --bronze1:#E4E6EA;     /* gümüş geçişli düğmelerin iki rengi */
+  --bronze2:#8E9299;
+  color-scheme:dark;     /* tarayıcıya: form öğelerini, kaydırma çubuklarını koyu çiz */
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4F4F1;--fg:#15161A;--muted:#5E6068;--line:#D9DADF;--accent:#5C6068;--paper:#FFFFFF;
+  --panel:#101012;--panel-accent:#7A7F88;
+}
+
+/* ---- Sıfırlama ve sayfa geneli ----
+   box-sizing:border-box → bir öğeye width verince kenarlık ve iç boşluk bu genişliğe DAHİL olur (hesap kolaylaşır). */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth} /* menü linklerinde yumuşak kaydırma */
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1.0625rem/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Archivo","Arial Narrow",Arial,sans-serif;margin:0} /* başlık yazı tipi */
+a{color:inherit}
+/* Klavyeyle (Tab tuşu) gezenler hangi öğede olduğunu görsün diye odak çerçevesi */
+a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* ---- Form öğeleri ---- */
+label{display:block;font-weight:600;margin-bottom:.35rem}
+input{width:100%;font:inherit;padding:.85rem 1rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+:root[data-theme="light"] input{background:#FFFFFF}
+
+/* ---- Ortak düğmeler ----
+   .btn       → dolu, gümüş geçişli ana düğme
+   .btn-ghost → içi boş, kenarlıklı ikincil düğme */
+.btn{display:inline-block;background:linear-gradient(135deg,var(--bronze1),var(--bronze2));color:#0B0B0D;padding:.95rem 1.5rem;border-radius:4px;font-weight:600;text-decoration:none}
+.btn:hover{filter:brightness(1.12)}
+.btn-ghost{display:inline-block;padding:.95rem 1.5rem;border:1px solid var(--accent);border-radius:4px;color:var(--accent);font-weight:600;text-decoration:none}
+.btn-ghost:hover{background:var(--accent);color:var(--bg)}
+
+/* ---- Çip: küçük, yuvarlak seçim düğmesi (ilan filtreleri, motor ailesi filtreleri) ----
+   aria-pressed="true" → seçili çip. JS bu özelliği değiştirir, CSS de görünümü ona göre ayarlar. */
+.chip{padding:.55rem 1.05rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 .85rem Archivo,Arial,sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.chip:hover{border-color:var(--accent);color:var(--fg)}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--bronze1),var(--bronze2));color:#0B0B0D;border-color:transparent}
+
+/* ---- Bölümler ----
+   Her ana bölüm class="sec" taşır: aynı iç boşluk ve aynı başlık boyu.
+   clamp(en az, tercih, en çok) → ekran boyuna göre büyüyüp küçülen ama sınırları olan değer. */
+.sec{padding:clamp(4rem,11vh,7.5rem) 5vw}
+.sec h2{font-size:clamp(1.9rem,4.2vw,3.4rem);font-weight:700;font-stretch:105%;line-height:1.05;max-width:16em;margin-bottom:3rem}
+.note{margin-top:1.5rem;color:var(--muted);max-width:40rem}
+/* Bölümler arasında ince çizgi; "Nasıl çalışıyoruz" ve SSS biraz farklı tonda zemin alır */
+#surec,#sss{background:color-mix(in srgb,var(--fg) 3.5%,var(--bg))}
+#surec,#sss,#aileler,#ilanlar,#konum{border-top:1px solid var(--line)}
+/* Koyu temada her ikinci bölüm bir ton farklı: göz bölümleri ayırt etsin */
+:root:not([data-theme="light"]) .sec:nth-of-type(even){background:#1B1D21}
+/* Bölüm başlığının üstündeki küçük, aralıklı büyük harfli etiket */
+.pw-kicker{display:inline-block;margin-bottom:.9rem;font:700 .74rem Archivo,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+
+@media (max-width:900px){.pw-kicker{font-size:.68rem}}
+/* Telefonda sağ alttaki yüzen WhatsApp düğmesi içeriğin üstüne binmesin diye bölümlerin altına biraz boşluk */
+@media (max-width:600px){.sec{padding-bottom:calc(clamp(4rem,11vh,7.5rem) + 24px)}}

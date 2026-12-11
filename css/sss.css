@@ -1,0 +1,14 @@
+/* =====================================================================
+   SIK SORULAN SORULAR (#sss)
+   ---------------------------------------------------------------------
+   Solda başlık ve kısa açıklama, sağda açılır soru kutuları.
+   Soru kutuları parca-sor.css'teki .fd-opt stilini kullanır; burada yalnızca büyütülür.
+   ===================================================================== */
+.faq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:3rem;align-items:start}
+.faq-grid h2{margin-bottom:1rem}
+.faq-lead{margin:0 0 1.6rem;color:var(--muted);max-width:26rem}
+.faq{display:grid;gap:.6rem}
+.faq .fd-opt p{margin:0;padding:0 0 1rem;color:var(--muted);font-size:.92rem;line-height:1.55}
+.faq-wide .fd-opt summary{font-size:1.05rem;padding:1.1rem 0}
+.faq-wide .fd-opt p{font-size:1rem}
+@media (max-width:860px){.faq-grid{grid-template-columns:1fr;gap:1.6rem}}

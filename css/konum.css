@@ -1,0 +1,35 @@
+/* =====================================================================
+   KONUM (#konum): adres kartı + Google Haritalar
+   ---------------------------------------------------------------------
+   Masaüstünde iki sütun (kart | harita), 860px altında alt alta.
+   Çalışma saatleri tablosunu (.hl) ve "açık/kapalı" yazısını js/acik-kapali.js günceller.
+   ===================================================================== */
+.loc p{max-width:34rem;color:var(--muted);margin:0}
+.loc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3rem;align-items:stretch}
+
+/* ---- Adres kartı ---- */
+.loc-card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:2.2rem 2.2rem 2rem;display:flex;flex-direction:column;gap:1.2rem}
+.loc-kicker{font:600 .95rem Archivo,Arial,sans-serif;color:var(--muted)}
+.loc-addr{font:600 1.5rem/1.3 Archivo,Arial,sans-serif;margin:0;color:var(--fg)}
+/* Bilgi listesi: solda etiket (dt, 7rem genişlik), sağda değer (dd) */
+.loc-meta{margin:0;display:grid;gap:.75rem;border-top:1px solid var(--line);padding-top:1.2rem}
+.loc-meta div{display:grid;grid-template-columns:7rem 1fr;gap:1rem}
+.loc-meta dt{color:var(--muted);font-size:.9rem}.loc-meta dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.loc-meta small{color:var(--muted)}.loc-meta .star{color:var(--accent)}.loc-meta .open{color:#6FCB7A;font-weight:600}
+.loc-meta a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.closed{color:var(--muted)}.loc-meta .closed{color:var(--muted)}
+/* Çalışma saatleri: gün solda, saat sağda, tek satırda */
+.hl{list-style:none;margin:0;padding:0}
+.hl li{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.15rem 0}
+.hl .hl-t,.hl li>span:last-child{white-space:nowrap}.hl li>span:first-child{white-space:nowrap}
+.loc-actions{display:flex;flex-wrap:wrap;gap:.8rem}
+.loc-card .loc-actions{margin-top:auto}   /* düğmeler kartın en altına */
+
+/* ---- Harita ----
+   iframe kutuyu tamamen doldurur (position:absolute + inset:0). */
+.loc-map{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--line);min-height:340px}
+.loc-map iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+/* Koyu temada harita da koyu görünsün: renkleri ters çevir (invert) ve tonu 180° döndür */
+:root:not([data-theme="light"]) .loc-map iframe{filter:invert(.9) hue-rotate(180deg) grayscale(.3) contrast(.9)}
+
+@media (max-width:860px){.loc-grid{grid-template-columns:1fr;gap:1.5rem}.loc-map{min-height:240px}.loc-card{padding:1.6rem}.loc-meta div{grid-template-columns:5.5rem 1fr}}

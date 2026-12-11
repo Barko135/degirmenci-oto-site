@@ -1,0 +1,47 @@
+/* =====================================================================
+   WHATSAPP DÜĞMELERİ: WhatsApp yeşili + WhatsApp ikonu
+   ---------------------------------------------------------------------
+   Sitede WhatsApp'a giden 4 düğme var:
+     #waf        → sağ altta yüzen düğme (her sayfada)
+     .ad-cta .p  → her ilan kartındaki "WhatsApp" düğmesi
+     #wa         → Parça sor panelindeki "WhatsApp'tan gönder"
+     #adsEmptyWa → ilan araması sonuç vermeyince çıkan düğme
+   Yeni bir WhatsApp düğmesi eklersen aşağıdaki seçici listelerine onu da ekle.
+   Bu dosya en son yüklenir; !important → bu değerler başka kurallardaki renkleri ezsin.
+   ===================================================================== */
+#waf,#wa,#adsEmptyWa,.ad-cta .p{background:#1FAF53!important;color:#FFFFFF!important;border:1px solid #1FAF53!important;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;box-shadow:0 12px 28px -16px rgba(31,175,83,.8);filter:none!important}
+#waf:hover,#wa:hover,#adsEmptyWa:hover,.ad-cta .p:hover{background:#25D366!important;border-color:#25D366!important}
+#wa,.ad-cta .p{display:flex}
+
+/* ---- WhatsApp ikonu ----
+   İkon bir resim değil: ::before ile boş bir kutu eklenir, rengi yazı rengi (beyaz) olur,
+   mask ile bu kutudan yalnızca ikonun şekli görünür. Böylece ikon her boyda keskin kalır.
+   Aynı SVG iki kez yazılı: -webkit-mask (Safari vb.) ve mask (standart). */
+#waf::before,#wa::before,#adsEmptyWa::before,.ad-cta .p::before{
+  content:"";flex:none;width:1.2em;height:1.2em;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%202a10%2010%200%200%200-8.6%2015.1L2%2022l5-1.3A10%2010%200%201%200%2012%202zm0%201.8a8.2%208.2%200%201%201-4.2%2015.2l-.3-.2-3%20.8.8-2.9-.2-.3A8.2%208.2%200%200%201%2012%203.8z%27%2F%3E%3Cpath%20d%3D%27M8.6%207.2c-.2-.4-.4-.4-.6-.4h-.5c-.2%200-.5.1-.7.3-.3.3-.9.9-.9%202.2s.9%202.5%201%202.7c.1.2%201.8%202.9%204.5%203.9%202.2.9%202.7.7%203.2.7.5-.1%201.5-.6%201.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8%201c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3%200-.4.1-.5l.4-.4.3-.4c.1-.2%200-.3%200-.5l-.8-1.9z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%202a10%2010%200%200%200-8.6%2015.1L2%2022l5-1.3A10%2010%200%201%200%2012%202zm0%201.8a8.2%208.2%200%201%201-4.2%2015.2l-.3-.2-3%20.8.8-2.9-.2-.3A8.2%208.2%200%200%201%2012%203.8z%27%2F%3E%3Cpath%20d%3D%27M8.6%207.2c-.2-.4-.4-.4-.6-.4h-.5c-.2%200-.5.1-.7.3-.3.3-.9.9-.9%202.2s.9%202.5%201%202.7c.1.2%201.8%202.9%204.5%203.9%202.2.9%202.7.7%203.2.7.5-.1%201.5-.6%201.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8%201c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3%200-.4.1-.5l.4-.4.3-.4c.1-.2%200-.3%200-.5l-.8-1.9z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+
+/* İlan kartındaki düğme daha küçük (ilanlar.css'teki yan yana düzen) */
+.ad-cta .p{gap:.35rem}
+.ad-cta .p::before{width:1em;height:1em}
+
+/* ---- Sağ alttaki yüzen düğme ----
+   position:fixed → sayfa kaysa da ekranın aynı yerinde durur. */
+.wa-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;padding:.8rem 1.1rem;border-radius:999px;font-weight:600;text-decoration:none}
+#waf svg{display:none}                 /* HTML'deki eski ikon; yerine ::before ikonu kullanılıyor */
+#waf::before{width:24px;height:24px}
+/* Parça sor alt çubuğu (.fd-bar) görünürken düğme onun üstüne çıkar */
+@media (max-width:900px){
+ body.has-bar .wa-float{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+ /* Parça sor çekmecesi açıkken (body.fd-lock) yüzen düğmeyi gizle; çekmecenin kendi WhatsApp düğmesi var.
+    Seçicide #waf olmalı: yukarıdaki "#waf{display:inline-flex}" bir id kuralı ve
+    yalnızca ".wa-float" (sınıf) yazsaydık id daha güçlü olduğu için o kazanırdı (v1.2'ye kadarki hata). */
+ body.fd-lock #waf{display:none}
+}
+/* Telefonda yalnızca yuvarlak ikon: "WhatsApp" yazısı gizlenir */
+@media (max-width:600px){
+ .wa-float{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:0;justify-content:center}
+ .wa-float span{display:none}
+ body.has-bar .wa-float{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}

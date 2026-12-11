@@ -1,0 +1,167 @@
+/* =====================================================================
+   İLANLAR BÖLÜMÜ (#ilanlar): sahibinden mağazasındaki ilanlar
+   ---------------------------------------------------------------------
+   Parçalar (HTML'de):
+     .ads-head  → başlık + "sahibinden.com Tüm ilanlarımız" düğmesi
+     .ads-tools → Motorlar / Yedek parçalar sekmesi (.ads-seg) + arama kutusu (.ads-q)
+     .ads-bar   → kategori çipleri + ‹ › okları + sayaç
+     .ads-rail  → kartların kaydığı pencere;  .ads-track → kartları taşıyan şerit;  .ad → tek kart
+   İki farklı düzen var:
+     599px ve altı (telefon) → yana kaydırılan karusel, kart kart durur (scroll-snap)
+     600px ve üstü           → sayfalı vitrin: aynı anda 2/3/4 kart, oklarla sayfa değişir
+   Kartların HTML'ini js/ilanlar.js üretir.
+   ===================================================================== */
+
+/* ---- Başlık satırı ---- */
+.ads-head{display:flex;flex-wrap:wrap;gap:1.2rem 2rem;align-items:flex-end;justify-content:space-between;margin-bottom:2rem}
+.ads-head h2{margin-bottom:.6rem}.ads-sub{margin:0;max-width:36rem;color:var(--muted)}
+
+/* sahibinden.com logosuna benzeyen sarı rozet (kartlarda ve "Tüm ilanlarımız" düğmesinde) */
+.shb{display:inline-block;padding:.22em .55em .26em;border-radius:4px;background:#FFE800;color:#1A1A1A;font:800 .95em/1 Arial,Helvetica,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+/* "Tüm ilanlarımız ↗" düğmesi (mağaza linki boşsa JS gizler) */
+.ads-all{display:inline-flex;align-items:center;gap:.7rem;padding:.45rem .55rem .45rem .45rem;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--fg);text-decoration:none;font:600 .92rem Archivo,Arial,sans-serif;transition:border-color .25s,transform .25s}
+.ads-all:hover{border-color:#FFE800;transform:translateY(-1px)}
+.ads-all .shb{font-size:1.05rem;padding:.45em .7em .5em;border-radius:8px}
+.ads-all-t{display:inline-flex;align-items:center;gap:.35rem;padding-right:.4rem}
+.ads-all-t svg{width:16px;height:16px}
+.ads-all[hidden]{display:none}
+
+/* ---- Motorlar / Yedek parçalar sekmesi ----
+   Arkadaki gümüş kapsül (.ads-seg-ind) seçili sekmenin altına kayar:
+   yedek parça seçilince bölüme .is-parts sınıfı eklenir, kapsül %100 sağa gider. */
+.ads-tools{display:flex;flex-wrap:wrap;gap:.9rem 1.2rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.ads-seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.ads-seg button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem 1.3rem;border:0;border-radius:999px;background:transparent;color:var(--muted);font:700 .95rem Archivo,Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:color .3s}
+.ads-seg button b{min-width:1.9em;padding:.12rem .45rem;border-radius:999px;background:rgba(255,255,255,.08);font:700 .72rem Archivo,Arial,sans-serif;color:inherit} /* ilan sayısı */
+.ads-seg button[aria-selected="true"]{color:#0B0B0D}
+.ads-seg button[aria-selected="true"] b{background:rgba(11,11,13,.14)}
+.ads-seg-ind{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(135deg,var(--bronze1),var(--bronze2));box-shadow:0 8px 22px -10px rgba(228,230,234,.6);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.ads.is-parts .ads-seg-ind{transform:translateX(100%)}
+
+/* ---- Arama kutusu ---- */
+.ads-q{position:relative;flex:1 1 300px;max-width:440px}
+.ads-q svg{position:absolute;left:.95rem;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none} /* büyüteç ikonu */
+.ads-q input{width:100%;padding:.8rem 1rem .8rem 2.7rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:.95rem}
+.ads-q input:focus{border-color:var(--accent);outline:none}
+
+/* ---- Çipler, oklar, sayaç ---- */
+.ads-bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chips .chip small{margin-left:.25rem;opacity:.6;font-size:.78em}   /* çipteki adet */
+.ads-nav{display:flex;align-items:center;gap:.6rem}
+.ads-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.ads-nav button:hover:not(:disabled){border-color:var(--accent)}.ads-nav button:disabled{opacity:.3;cursor:default}
+.ads-nav svg{width:18px;height:18px}
+.ads-count{min-width:3.2rem;text-align:right;color:var(--muted);font:600 .85rem Archivo,Arial,sans-serif}
+
+/* ---- Kart penceresi ve şerit (temel hali = telefon karuseli) ----
+   --cw = bir kartın genişliği. Yanlardaki büyük iç boşluk ilk ve son kartın ortaya gelebilmesi için.
+   scroll-snap → parmakla kaydırınca kart tam yerine oturur. */
+.ads-rail{--cw:min(78vw,360px);position:relative;overflow-x:auto;scroll-snap-type:x mandatory;perspective:1300px;padding:2rem max(5vw,calc(50vw - var(--cw)/2)) 2.4rem;margin:0 -5vw;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ads-rail::-webkit-scrollbar{display:none}
+.ads-rail:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:14px}
+.ads-rail.loading{opacity:.35;pointer-events:none;transition:opacity .2s}  /* yedek parça verisi yüklenirken */
+/* Şerit dokunuşları yutmasın: şeridin kendisi tıklanamaz, yalnızca içindeki kartlar tıklanır */
+.ads-track{position:relative;display:flex;gap:1.2rem;list-style:none;margin:0;padding:0;width:max-content;transform-style:preserve-3d;pointer-events:none}
+.ads-track>.ad{pointer-events:auto}
+.ad{flex:0 0 var(--cw);scroll-snap-align:center;will-change:transform}
+.ads-prog{height:2px;background:var(--line);max-width:420px;margin:0 auto}   /* alttaki ilerleme çizgisi */
+.ads-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bronze2),var(--bronze1));transition:width .15s}
+
+/* ---- Kart ----
+   Kenarlık hilesi: iki arka plan üst üste. padding-box = kartın içi (düz renk),
+   border-box = 1px'lik şeffaf kenarlığın altından görünen parlak geçiş. */
+.ad-in{position:relative;display:flex;flex-direction:column;height:100%;border-radius:18px;overflow:hidden;border:1px solid transparent;background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(140deg,rgba(255,255,255,.38),rgba(255,255,255,.05) 40%,rgba(255,255,255,.28)) border-box}
+.ad.on .ad-in{box-shadow:0 30px 60px -22px rgba(0,0,0,.8)}   /* .on = ortadaki (seçili) kart */
+.ad-img{position:relative;aspect-ratio:4/3;background:radial-gradient(80% 80% at 50% 40%,#26272c,#0e0e10);display:grid;place-items:center;overflow:hidden}
+:root:not([data-theme="light"]) .ad-img{background:radial-gradient(80% 80% at 50% 40%,#2E3036,#18191D)}
+.ad-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ad-img svg{width:60%;height:auto;opacity:.85}
+/* Fotoğrafın üzerinden yukarıdan aşağı geçen ışık çizgisi ("tarama") */
+.ad-img::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.12),transparent);animation:scan 3.4s linear infinite;opacity:0;pointer-events:none}
+.ad.on .ad-img::after{opacity:1}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(400%)}}
+/* Fare kartın üzerindeyken imleci takip eden hafif parlaklık (--mx/--my değerlerini JS yazar) */
+.ad-sheen{position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 60%);opacity:0;transition:opacity .25s}
+.ad-in:hover .ad-sheen{opacity:1}
+.ad-tag{position:absolute;left:12px;top:12px;padding:.25rem .7rem;border-radius:999px;background:rgba(12,12,14,.7);border:1px solid rgba(255,255,255,.2);font:600 .75rem Archivo,Arial,sans-serif;color:#EDEDEF;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ad-sample{left:auto;right:12px;color:#C4C6CC}
+.ad-body{display:flex;flex-direction:column;gap:.85rem;padding:1.1rem 1.2rem 1.3rem;flex:1}
+.ad-title{font:700 1.15rem/1.25 Archivo,Arial,sans-serif;margin:0}
+/* Özellik tablosu: solda etiket (dt), sağda değer (dd) */
+.ad-spec{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin:0;font-size:.9rem}
+.ad-spec dt{color:var(--muted)}.ad-spec dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+.ad-spec .ad-no{font-variant-numeric:tabular-nums;letter-spacing:.02em}   /* ilan no: rakamlar eşit genişlikte */
+.ad-price{margin-top:auto;font:800 1.6rem Archivo,Arial,sans-serif;font-stretch:112%;letter-spacing:-.01em}   /* margin-top:auto → fiyatı kartın altına iter */
+.ad-price small{font:500 .9rem "IBM Plex Sans",system-ui,sans-serif;color:var(--muted);letter-spacing:0}
+
+/* ---- Kart düğmeleri: [sahibinden.com] [WhatsApp] yan yana, eşit genişlikte ----
+   flex:1 1 0 → iki düğme kalan genişliği eşit paylaşır. WhatsApp düğmesinin rengi css/whatsapp.css'te. */
+.ad-cta{display:flex;gap:.4rem;flex-wrap:nowrap}
+.ad-cta a{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;padding:.5rem .55rem;border-radius:7px;font-weight:600;font-size:.8rem;text-decoration:none}
+.ad-cta .s{display:flex;align-items:center;justify-content:center;border:1px solid #FFE800;background:#FFE800;color:var(--fg)}
+.ad-cta .s .shb{padding:0;background:none;font-size:.84rem}
+.ad-cta .s:hover{filter:brightness(1.05)}
+
+/* ---- Arama sonuç vermeyince ---- */
+.ads-empty{display:grid;justify-items:center;gap:.6rem;padding:3rem 1.5rem;margin-top:1rem;border:1px dashed var(--line);border-radius:18px;text-align:center;color:var(--muted)}
+.ads-empty b{color:var(--fg);font:700 1.1rem Archivo,Arial,sans-serif}
+.ads-empty .btn{margin-top:.6rem}
+.ads-empty[hidden],.ads-rail[hidden]{display:none}
+
+/* ---- Açık tema ---- */
+:root[data-theme="light"] .ads-seg{background:#FFFFFF}
+:root[data-theme="light"] .ads-seg button b{background:rgba(0,0,0,.06)}
+
+/* ---- 600px ve üstü: sayfalı vitrin ----
+   --n = aynı anda görünen kart sayısı (600px: 2, 900px: 3, 1100px: 4)
+   --p = şu anki sayfa numarası (JS değiştirir). Şerit, sayfa × pencere genişliği kadar sola kayar.
+   --dx = parmakla/fareyle sürüklerken anlık kayma. */
+@media (min-width:600px){
+ .ads-rail{--g:1rem;overflow:hidden;perspective:none;scroll-snap-type:none;margin:0;padding:1.6rem 0 1rem;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+ .ads-rail.drag{cursor:grabbing}
+ .ads-track{--n:2;--p:0;display:flex;width:auto;gap:var(--g);transform-style:flat;transform:translateX(calc(var(--p) * -1 * (100% + var(--g)) + var(--dx,0px)));transition:transform .5s cubic-bezier(.22,.7,.2,1)}
+ .ads-rail.drag .ads-track{transition:none}
+ .ad{flex:0 0 calc((100% - (var(--n) - 1) * var(--g)) / var(--n));min-width:0;will-change:auto}
+ .ad.on .ad-in{box-shadow:none}
+ /* Sayfa değişince kartlar sırayla (--i ile 50ms arayla) aşağıdan belirir */
+ .ad.ad-enter{animation:adIn .45s cubic-bezier(.22,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 50ms)}
+ /* Bu düzende kartlar daha küçük ve sade */
+ .ad-in{border-radius:14px}
+ .ad-img{aspect-ratio:16/10}
+ .ad-tag{left:10px;top:10px;padding:.2rem .6rem;font-size:.7rem}
+ .ad-body{gap:.55rem;padding:.85rem .95rem 1rem}
+ .ad-title{font-size:.95rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} /* en fazla 2 satır, fazlası "…" */
+ .ad-spec{font-size:.8rem;gap:.15rem .8rem}
+ .ad-price{font-size:1.25rem}
+}
+@media (min-width:900px){.ads-track{--n:3}}
+@media (min-width:1100px){.ads-track{--n:4}}
+@keyframes adIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---- 600px ve altı: sekme tam genişlik, çipler tek satırda yana kayar ---- */
+@media (max-width:600px){
+ .ads-seg{display:grid;width:100%}
+ .ads-seg button{padding:.65rem .6rem;font-size:.88rem}
+ .ads-q{flex-basis:100%;max-width:none}
+ .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -5vw;padding:0 5vw}
+ .chips::-webkit-scrollbar{display:none}
+ .chips .chip{flex:none}
+}
+/* ---- 599px ve altı: telefon karuseli ----
+   Kartlar sola hizalı durur. Telefonu yormamak için 3B eğim, bulanıklık ve ışık efektleri kapalı. */
+@media (max-width:599px){
+ .ads-rail{padding-left:5vw;padding-right:5vw;scroll-padding-left:5vw;perspective:none}
+ .ads-track{transform-style:flat}
+ .ad{scroll-snap-align:start;will-change:auto;transition:transform .2s ease-out,opacity .2s ease-out}
+ .ad-tag{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(12,12,14,.85)}
+ .ad-img::after,.ad-sheen{display:none}
+}
+/* Dokunmatik cihazlarda fareye bağlı parlaklık ve tarama çizgisi yok */
+@media (pointer:coarse){.ad-sheen{display:none}.ad-img::after{display:none}}
+@media (prefers-reduced-motion:reduce){
+ .ad-img::after{animation:none}
+ .ads-track{transition:none}
+ .ad.ad-enter{animation:none}
+ .ads-seg-ind{transition:none}
+}

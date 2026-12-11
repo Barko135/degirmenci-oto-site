@@ -1,0 +1,31 @@
+/* =====================================================================
+   ALT BİLGİ (footer)
+   ---------------------------------------------------------------------
+   Üstte üç sütun (.ft-top): logo + kısa yazı | linkler | iletişim.
+   Altta (.ft-bottom): Mercedes uyarı notu, © telif satırı ve "Tasarım ve geliştirme" imzası.
+   Telif yılını js/telif-yili.js her yıl kendiliğinden günceller.
+   ===================================================================== */
+footer{display:block;background:var(--panel);padding:clamp(2.5rem,6vh,4rem) 5vw calc(3rem + env(safe-area-inset-bottom,0px));color:#B9BBC1;font-size:.95rem}
+footer strong{color:#FFFFFF}
+footer a:focus-visible{outline:3px solid #E4E6EA;outline-offset:3px}
+.flogo{height:130px;width:auto;display:block;margin-bottom:.8rem}
+.logo-sm,.flogo{filter:saturate(.35)}   /* logoların rengi biraz soldurulur */
+
+.ft-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr);gap:2.5rem}
+.ft-brand p{margin:0;max-width:22rem}
+.ft-brand .flogo{height:96px}
+.ft-col h3{margin:0 0 .8rem;font:700 1rem Archivo,Arial,sans-serif;color:#FFFFFF}
+.ft-col ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.ft-col a{color:#D8DADF;text-decoration:none;border-bottom:1px solid #3A3B40}
+.ft-col a:hover{color:#FFFFFF;border-bottom-color:#E4E6EA}
+.ft-note{margin:2rem 0 0;padding-top:1.2rem;border-top:1px solid #2C2D32;color:#9A9CA3;font-size:.88rem}
+
+/* ---- En alt satır ---- */
+.ft-bottom{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem 2rem;margin-top:2rem;padding-top:1.2rem;border-top:1px solid #2C2D32}
+.ft-bottom .ft-note{margin:0;padding:0;border:0;flex:1 1 100%}   /* uyarı notu tek başına tam satır */
+.ft-copy,.ft-credit{margin:0;color:#8C8F96;font-size:.85rem}
+.ft-credit b{color:#C9CCD2;font-weight:600;letter-spacing:.02em}
+:root[data-theme="light"] .ft-bottom{border-top-color:var(--line)}
+
+@media (max-width:860px){.ft-top{grid-template-columns:1fr;gap:1.8rem}}
+@media (max-width:600px){.ft-bottom{flex-direction:column;gap:.35rem}}

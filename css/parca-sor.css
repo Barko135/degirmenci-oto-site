@@ -1,0 +1,122 @@
+/* =====================================================================
+   MOTOR KODU BULUCU + PARÇA SOR PANELİ (#aileler ve #iletisim)
+   ---------------------------------------------------------------------
+   Solda (.fd-grid'in 1. sütunu): motor arama kutusu, filtre çipleri ve motor kartları (.fd-card).
+   Sağda (.fd-ask): "Parça sor" paneli. Kullanıcı bir motor seçer, parçayı yazar,
+   "WhatsApp'tan gönder" düğmesi hazır mesajla WhatsApp'ı açar.
+   900px ve altında panel ekranın altından açılan bir çekmeceye (bottom sheet) dönüşür:
+     .fd-bar → altta beliren "Seçilen motor: … [Parça sor]" çubuğu
+     .fd-bd  → çekmece açıkken arkadaki karartma
+     .fd-x   → çekmeceyi kapatma düğmesi
+   Kartları js/motor-bulucu.js, çekmeceyi js/parca-sor-paneli.js yönetir.
+   ===================================================================== */
+.fd-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:2.5rem;align-items:start}
+
+/* ---- Arama ve filtreler ---- */
+.fd-search{position:relative;margin-bottom:1rem}
+.fd-search svg{position:absolute;left:1rem;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.fd-search input{padding:1rem 1rem 1rem 2.9rem;border-radius:12px;font-size:1.02rem;background:var(--paper)}
+.fd-filters{display:grid;gap:.6rem;margin-bottom:1rem}
+.fd-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.fd-chips .chip{padding:.45rem .9rem}
+.fd-meta{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:1.8rem;margin-bottom:.8rem;color:var(--muted);font-size:.92rem}
+.fd-meta button{background:none;border:0;color:var(--fg);text-decoration:underline;cursor:pointer;font:inherit}
+
+/* ---- Motor kartları ----
+   repeat(auto-fill, minmax(210px,1fr)) → sığabildiği kadar sütun, her biri en az 210px. */
+.fd-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.fd-card{width:100%;height:100%;text-align:left;display:flex;flex-direction:column;gap:.45rem;padding:1.05rem 1.1rem;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--fg);cursor:pointer;font:inherit;transition:transform .2s,border-color .2s,background .2s}
+.fd-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.35)}
+.fd-card[aria-pressed="true"]{border-color:#E4E6EA;background:linear-gradient(160deg,#1E1F23,#141417);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 18px 40px -22px rgba(0,0,0,.9)}  /* seçili motor */
+.fd-code{font:800 1.5rem Archivo,Arial,sans-serif;font-stretch:125%;letter-spacing:-.01em}
+.fd-card[aria-pressed="true"] .fd-code{background:linear-gradient(180deg,#fff,#A9ADB5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fd-fuel{align-self:flex-start;padding:.15rem .55rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);font:600 .72rem Archivo,Arial,sans-serif}
+.fd-spec{font-weight:500;font-size:.92rem}
+.fd-models{color:var(--muted);font-size:.86rem;line-height:1.4}
+.fd-foot{margin-top:1.2rem;text-align:center}.fd-foot button[hidden]{display:none}   /* "Daha fazla göster" */
+.fd-empty-list{grid-column:1/-1;padding:2rem;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+
+/* ---- Parça sor paneli ----
+   Masaüstünde sticky: sayfa kayarken ekranda kalır; uzunsa kendi içinde kayar. */
+.fd-ask{position:sticky;top:1.5rem;display:grid;gap:1.1rem;padding:1.6rem;border-radius:18px;border:1px solid transparent;max-height:calc(100svh - 3rem);overflow-y:auto;
+  background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(140deg,rgba(255,255,255,.4),rgba(255,255,255,.05) 40%,rgba(255,255,255,.3)) border-box}
+.fd-ask small{color:var(--muted);font-size:.85rem}
+.fd-ask .btn{text-align:center}
+/* Seçilen motorun özeti (motor seçilmemişse .fd-empty görünür) */
+.fd-sel{min-height:7.5rem;display:flex;flex-direction:column;gap:.3rem;justify-content:center}
+.fd-empty{display:grid;gap:.3rem;color:var(--muted)}.fd-empty b{color:var(--fg);font:700 1.15rem Archivo,Arial,sans-serif}
+.fd-selcode{font:800 2.4rem/1 Archivo,Arial,sans-serif;font-stretch:125%;background:linear-gradient(180deg,#fff,#A9ADB5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fd-selspec{font-weight:600}.fd-selmod{color:var(--muted);font-size:.9rem}
+.fd-clear{justify-self:start;margin-top:.4rem;background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.88rem}
+.fd-fields{display:grid;gap:1rem}
+.fd-two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}   /* iki alan yan yana */
+.fd-quick{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}   /* hızlı parça seçimi çipleri */
+.fd-quick .chip{padding:.35rem .75rem;font-size:.8rem}
+
+/* ---- Panel sekmeleri ("Parça sor" / "Nasıl çalışır") ---- */
+.fd-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem;padding:.25rem;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--line);overflow:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fd-tabs::-webkit-scrollbar{display:none}
+.fd-tabs button{flex:none;min-width:0;padding:.55rem .5rem;border-radius:999px;border:0;background:transparent;color:var(--muted);font:600 .82rem Archivo,Arial,sans-serif;text-align:center;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s}
+.fd-tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--bronze1),var(--bronze2));color:#0B0B0D}
+.fd-tp{display:grid;gap:1.1rem}.fd-tp[hidden]{display:none}
+.vh{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.vh li{display:grid;gap:.2rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px}
+.vh li span{color:var(--muted);font-size:.9rem}
+
+/* ---- Açılır kutular (<details>): "Ek seçenekler". SSS bölümü de bunları kullanır. ----
+   <summary> tıklanınca kutu açılır; sağdaki + işareti – olur. */
+.fd-opt{border:1px solid var(--line);border-radius:12px;padding:.2rem 1rem}
+.fd-opt summary{cursor:pointer;padding:.8rem 0;font-weight:600;font-size:.92rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.fd-opt summary::-webkit-details-marker{display:none}   /* tarayıcının kendi üçgenini gizle */
+.fd-opt summary::after{content:"+";font-size:1.2rem;line-height:1;color:var(--muted)}
+.fd-opt[open] summary::after{content:"–"}
+.fd-opt .fd-fields{padding:.2rem 0 1rem;gap:1.1rem}
+.fd-opt .fd-chips{margin-top:.1rem}
+.fd-opt .chip[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+
+/* Masaüstünde gizli olan çekmece parçaları */
+.fd-x,.fd-bar,.fd-bd{display:none}
+
+/* ---- Açık tema ---- */
+:root[data-theme="light"] .fd-code{background:none;-webkit-text-fill-color:currentColor;color:#15161A}
+:root[data-theme="light"] .fd-card[aria-pressed="true"]{background:#1B1C21;border-color:#1B1C21;color:#F4F4F1}
+:root[data-theme="light"] .fd-card[aria-pressed="true"] .fd-code{background:none;-webkit-text-fill-color:#FFFFFF;color:#FFFFFF}
+:root[data-theme="light"] .fd-card[aria-pressed="true"] .fd-spec,:root[data-theme="light"] .fd-card[aria-pressed="true"] .fd-models{color:#D6D8DE}
+:root[data-theme="light"] .fd-card[aria-pressed="true"] .fd-fuel{border-color:#4A4D55;color:#D6D8DE}
+:root[data-theme="light"] .fd-ask{background:#FFFFFF}
+:root[data-theme="light"] .fd-tabs{background:rgba(0,0,0,.04)}
+
+/* ---- 900px ve altı: tek sütun, panel alttan açılan çekmece ----
+   transform:translateY(105%) → panel ekranın altında, görünmez bekler.
+   JS .open ekleyince transform:none olur ve panel yukarı kayarak açılır. */
+@media (max-width:900px){
+ .fd-grid{grid-template-columns:1fr;gap:2rem}
+ .fd-list{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+ .fd-code{font-size:1.25rem}
+ .fd-ask{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:70;max-height:88svh;overflow-y:auto;border-radius:22px 22px 0 0;margin:0;padding:2.6rem 1.2rem calc(1.4rem + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s;box-shadow:0 -24px 60px rgba(0,0,0,.55)}
+ .fd-ask.open{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+ .fd-ask input,.fd-ask select{font-size:16px}   /* 16px altı yazı iPhone'da sayfayı yakınlaştırır */
+ /* Kapatma düğmesi: üstte tutamaç çizgisi (span) + ✕ (::before ve ::after çapraz) */
+ .fd-x{display:grid;place-items:center;position:absolute;top:.4rem;right:.5rem;width:44px;height:44px;border:0;background:transparent;cursor:pointer;color:var(--fg)}
+ .fd-x span{position:absolute;top:.75rem;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:var(--line)}
+ .fd-x::before,.fd-x::after{content:"";position:absolute;width:16px;height:2px;background:currentColor;border-radius:1px;transform:rotate(45deg)}
+ .fd-x::after{transform:rotate(-45deg)}
+ .fd-bd{display:block;position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+ .fd-bd[hidden]{display:none}.fd-bd.on{opacity:1}
+ /* Alt çubuk: motor seçilince (.show) aşağıdan kayarak gelir */
+ .fd-bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:.7rem 5vw calc(.7rem + env(safe-area-inset-bottom,0px));background:var(--paper);color:var(--fg);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(110%);transition:transform .3s}
+ .fd-bar.show{transform:none}
+ .fd-bar-t{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+ .fd-bar-t small{color:var(--muted);font-size:.75rem}
+ .fd-bar-t b{font:700 1.05rem Archivo,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .fd-bar .btn{flex:none;padding:.8rem 1.2rem;border:0;cursor:pointer}
+ body.fd-lock{overflow:hidden}   /* çekmece açıkken arkadaki sayfa kaymasın */
+}
+@media (prefers-reduced-motion:reduce){.fd-ask,.fd-bar,.fd-bd{transition:none!important}}
+
+/* Motor kodu sayfalarına linkler (ana sayfada bulucunun altında, motor sayfalarında en altta).
+   tools/motor-sayfalari.js yazar. Küçük, yuvarlak "etiket" görünümünde linkler. */
+.kod-links{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:1.2rem 0 0}
+.kod-links span{color:var(--muted);font-size:.85rem;margin-right:.3rem}
+.kod-links a{padding:.35rem .75rem;border:1px solid var(--line);border-radius:999px;font-size:.85rem;font-weight:600;color:var(--fg);text-decoration:none;background:var(--paper)}
+.kod-links a:hover{border-color:var(--fg)}

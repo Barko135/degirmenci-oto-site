@@ -1,0 +1,73 @@
+/* =====================================================================
+   "NASIL ÇALIŞIYORUZ" BÖLÜMÜ (#surec): üç adım kartı
+   ---------------------------------------------------------------------
+   Her kartın üstünde küçük bir canlandırma (.sv), altında başlık ve açıklama (.sw-txt):
+     1. .sv-vin  → şasi numarası kutucukları dolar
+     2. .sv-flow → Şasi no → Motor kodu → Parça akışı
+     3. .sv-chat → WhatsApp yazışması
+   Bölüm ekrana girince js/surec.js bölüme .in sınıfı ekler; kartlar sırayla belirir.
+   ===================================================================== */
+.sv-head{max-width:46rem;margin-bottom:2.4rem}.sv-head h2{margin-bottom:.6rem}
+.sv-lead{margin:0;color:var(--muted);font-size:1.05rem}
+.sv-cta{margin-top:2.2rem}
+
+/* ---- Kartlar ----
+   --d = kartın sırası (0,1,2). transition-delay ile her kart 140ms arayla gelir. */
+.sw-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem}
+.sw-card{position:relative;display:flex;flex-direction:column;gap:1.1rem;padding:1rem 1rem 1.4rem;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease,border-color .25s;transition-delay:calc(var(--d)*140ms)}
+.sw.in .sw-card{opacity:1;transform:none}
+.sw-card:hover{border-color:rgba(255,255,255,.3)}
+/* Kartlar arasındaki › ok işareti: iki kenarlığı olan küçük bir kare, 45° döndürülmüş */
+.sw-card:not(:last-child)::after{content:"";position:absolute;top:28%;right:-1.25rem;width:.9rem;height:.9rem;border-top:2px solid var(--line);border-right:2px solid var(--line);transform:rotate(45deg)}
+.sw-card .sv{height:176px;display:flex;flex-direction:column;justify-content:center}
+.sw-card .sv-flow{flex-direction:row;align-items:center}
+.sw-card .sv-chat{display:grid;align-content:center}
+.sw-txt{padding:0 .4rem}
+.sw-txt h3{margin:.5rem 0 .4rem;font:700 1.2rem/1.25 Archivo,Arial,sans-serif}
+.sw-txt p{margin:0;color:var(--muted);font-size:.95rem;line-height:1.5}
+.sw-n{display:inline-block;font:800 2.2rem/1 Archivo,Arial,sans-serif;font-stretch:125%;letter-spacing:-.03em;background:linear-gradient(180deg,var(--fg),var(--muted));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent} /* büyük 01/02/03 */
+
+/* ---- Canlandırma kutusu (her iki temada da koyu) ---- */
+.sv{position:relative;border-radius:16px;background:radial-gradient(80% 70% at 50% 0%,#26282d,#0f0f11 80%);border:1px solid rgba(255,255,255,.1);padding:1.1rem;color:#EDEDEF;overflow:hidden}
+.sv-cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem;font:700 .66rem Archivo,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#A3A5AB}
+.sv-cardhead i{width:28px;height:18px;border-radius:4px;background:linear-gradient(135deg,#E4E6EA,#7E8189)}
+.sv-lbl{margin-bottom:.45rem;color:#8C8E95;font-size:.74rem}
+/* 1. Şasi numarası: 17 kutucuk. Bölüm görününce (.in) kutucuklar --i sırasıyla 45ms arayla aydınlanır. */
+.sv-cells{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:2px}
+.sv-cells span{aspect-ratio:1/1.4;display:grid;place-items:center;border-radius:3px;border:1px solid rgba(255,255,255,.14);background:#0E0E10;color:#6E7077;font:700 .62rem Archivo,Arial,sans-serif;transition:background .3s,color .3s,border-color .3s;transition-delay:calc(var(--i)*45ms)}
+.sv-cells span.k{color:#fff}
+.in .sv-cells span{background:#E4E6EA;border-color:#fff;color:#0B0B0D}
+.sv-cap{margin-top:.5rem;text-align:right;color:#8C8E95;font-size:.72rem}
+/* 2. Akış: düğümler (.sv-node) ve aralarındaki kayan kesikli çizgi (.sv-arrow) */
+.sv-flow{display:flex;align-items:center;gap:.35rem}
+.sv-node{position:relative;flex:1 1 0;min-width:0;padding:.7rem .4rem;text-align:center;border-radius:12px;background:linear-gradient(160deg,#1F2025,#141417);border:1px solid rgba(255,255,255,.14)}
+.sv-node small{display:block;color:#8C8E95;font-size:.68rem}.sv-node b{display:block;margin-top:.15rem;font:700 .9rem Archivo,Arial,sans-serif;color:#F2F2F3}
+.sv-node.hi{border-color:#E4E6EA;box-shadow:0 0 26px -8px rgba(228,230,234,.55)}
+.sv-node svg{position:absolute;top:-8px;right:-8px;width:20px;height:20px;padding:3px;border-radius:50%;background:#6FCB7A;color:#0B0B0D}  /* yeşil ✓ */
+.sv-arrow{flex:0 0 18px;height:2px;background:repeating-linear-gradient(90deg,#C9CCD2 0 5px,transparent 5px 9px);background-size:18px 2px;animation:svflow 1s linear infinite}
+@keyframes svflow{to{background-position:18px 0}}
+/* 3. Yazışma balonları: .me = müşteri (sağda), .you = dükkan (solda) */
+.sv-chat{display:grid;gap:.55rem}
+.sv-b{max-width:88%;padding:.6rem .8rem;border-radius:14px;font-size:.82rem;line-height:1.4}
+.sv-b.me{justify-self:end;background:#2A2C31;border-bottom-right-radius:4px}
+.sv-b.you{background:linear-gradient(145deg,#E4E6EA,#B4B7BE);color:#0B0B0D;border-bottom-left-radius:4px}
+.sv-b.you b{display:block;font:700 .7rem Archivo,Arial,sans-serif;letter-spacing:.05em;margin-bottom:.1rem}
+.sv-ok{display:flex;justify-content:flex-end;color:#2D6A3A}.sv-ok svg{width:13px;height:13px;margin-left:-6px}  /* ✓✓ okundu */
+
+/* ---- Açık tema ---- */
+:root[data-theme="light"] .sw-card{background:#FFFFFF}
+
+/* ---- Tablet ve telefon: kartlar alt alta, canlandırma solda ---- */
+@media (max-width:900px){
+ .sw-steps{grid-template-columns:1fr;gap:1rem}
+ .sw-card{flex-direction:row;align-items:stretch;gap:1rem;padding:.8rem}
+ .sw-card .sv{flex:0 0 46%;height:auto;min-height:0;padding:.8rem}
+ .sw-card:not(:last-child)::after{top:auto;bottom:-.85rem;right:auto;left:50%;transform:translateX(-50%) rotate(135deg);width:.7rem;height:.7rem} /* ok aşağıyı gösterir */
+ .sw-txt{padding:.2rem 0;align-self:center}.sw-txt h3{font-size:1.05rem}.sw-txt p{font-size:.88rem}.sw-n{font-size:1.7rem}
+}
+@media (max-width:520px){.sw-card{flex-direction:column}.sw-card .sv{flex:none}}
+@media (pointer:coarse){.sv-arrow{animation:none}}
+@media (prefers-reduced-motion:reduce){
+ .sv-arrow{animation:none}.sv-cells span{transition:none}
+ .sw-card{opacity:1;transform:none;transition:none}
+}

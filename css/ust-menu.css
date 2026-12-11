@@ -1,0 +1,71 @@
+/* =====================================================================
+   ÜST ÇUBUK (header): logo, menü linkleri, mobil menü düğmesi, tema düğmesi
+   ---------------------------------------------------------------------
+   position:sticky + top:0 → sayfa kayarken çubuk en üstte yapışık kalır.
+   Ekran genişliğine göre üç durum:
+     1040px ve üstü → bütün menü linkleri görünür
+     1039px ve altı → yalnızca "Parça sor" linki + ☰ menü düğmesi
+     560px ve altı  → "Parça sor" linki de gizlenir, yalnızca ☰ kalır
+   ===================================================================== */
+header{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 5vw 12px;background:var(--panel);border-bottom:1px solid #2C2F35}
+/* env(safe-area-inset-top) → iPhone'daki çentik kadar ek boşluk */
+
+/* ---- Logo ---- */
+.brand{display:block;flex:none;min-width:0;align-items:center;font:700 1.25rem "Archivo",Arial,sans-serif;font-stretch:110%;text-decoration:none;letter-spacing:.01em}
+.brand svg{display:block;height:52px;width:auto;max-width:100%}
+
+/* ---- Menü linkleri ---- */
+.nav{display:flex;align-items:center;margin-left:auto}
+.nav a{margin-left:1.5rem;text-decoration:none;color:#B9BBC1;font-weight:500}
+.nav a:hover{color:#FFFFFF}
+
+/* ---- ☰ menü düğmesi ----
+   Üç çizgi tek bir <span> ve onun ::before / ::after parçalarıyla çizilir.
+   Menü açılınca (aria-expanded="true") ortadaki çizgi kaybolur, diğer ikisi dönüp ✕ olur. */
+.menu-b{display:none;position:relative;flex:none;width:40px;height:36px;margin-left:.6rem;border:1px solid #3A3B40;border-radius:999px;background:transparent;cursor:pointer;color:#D8DADF;padding:0}
+.menu-b span,.menu-b span::before,.menu-b span::after{position:absolute;left:50%;width:16px;height:2px;margin-left:-8px;background:currentColor;border-radius:1px;transition:transform .25s,opacity .2s}
+.menu-b span{top:50%;margin-top:-1px}.menu-b span::before,.menu-b span::after{content:"";left:0;margin-left:0}
+.menu-b span::before{top:-5px}.menu-b span::after{top:5px}
+.menu-b[aria-expanded="true"] span{background:transparent}
+.menu-b[aria-expanded="true"] span::before{top:0;transform:rotate(45deg)}
+.menu-b[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg)}
+/* Açılan menü paneli. hidden özelliği JS'te (js/menu.js) açılıp kapanır. */
+.menu-p{display:none}
+
+/* ---- Tema düğmesi (☀ / ☾) ---- */
+.theme-toggle{display:inline-flex;align-items:center;gap:.5rem;margin-left:1.5rem;padding:.45rem .85rem;border-radius:999px;border:1px solid #3A3B40;background:transparent;color:#D8DADF;font:600 .8rem Archivo,Arial,sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.theme-toggle:hover{border-color:var(--panel-accent)}
+.theme-toggle svg{width:16px;height:16px;display:block}
+.theme-toggle .ti-moon{display:none}                 /* koyu temada güneş görünür */
+:root[data-theme="light"] .theme-toggle .ti-sun{display:none}
+:root[data-theme="light"] .theme-toggle .ti-moon{display:block}
+
+/* ---- Açık tema ---- */
+:root[data-theme="light"] header{background:rgba(244,244,241,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom-color:var(--line);color:var(--fg)}
+:root[data-theme="light"] .nav a{color:#3A3D45}
+:root[data-theme="light"] .nav a:hover{color:#000}
+:root[data-theme="light"] .theme-toggle,:root[data-theme="light"] .menu-b{border-color:#C4C6CC;color:#2A2C33}
+:root[data-theme="light"] .theme-toggle:hover,:root[data-theme="light"] .menu-b:hover{border-color:#15161A}
+:root[data-theme="light"] .menu-p:not([hidden]){background:#F4F4F1;border-bottom-color:var(--line);box-shadow:0 24px 40px rgba(0,0,0,.14)}
+:root[data-theme="light"] .menu-p a{color:#2A2C33;border-bottom-color:var(--line)}
+:root[data-theme="light"] .menu-p a:last-child{color:#0B0B0D}
+:root[data-theme="light"] .logo-sm text{fill:#4A4E57}
+
+/* ---- Ekran genişliğine göre ---- */
+@media (max-width:1039px){
+ .menu-b{display:block;margin-left:auto}
+ .menu-p:not([hidden]){display:grid;position:absolute;left:0;right:0;top:100%;gap:0;padding:.4rem 5vw 1rem;background:var(--panel);border-bottom:1px solid #2C2D32;box-shadow:0 24px 40px rgba(0,0,0,.45)}
+ .menu-p a{padding:.95rem 0;border-bottom:1px solid #26272B;color:#D8DADF;text-decoration:none;font:600 1.05rem Archivo,Arial,sans-serif}
+ /* Menüdeki son link ("Parça sor") düğme gibi görünür */
+ .menu-p a:last-child{border-bottom:0;color:#0B0B0D;margin-top:.8rem;padding:.9rem 1rem;text-align:center;border-radius:4px;background:linear-gradient(135deg,var(--bronze1),var(--bronze2))}
+ .nav a:not(:last-child){display:none}         /* son link dışındakileri gizle */
+ .nav a{margin-left:0;padding:.45rem .9rem;border:1px solid #3A3B40;border-radius:999px;font-size:.88rem;white-space:nowrap}
+ :root[data-theme="light"] .nav a{border-color:#C4C6CC}
+}
+@media (max-width:760px){
+ .brand svg{height:38px}
+ .theme-toggle .tl{display:none}               /* "Tema" yazısını gizle, yalnızca ikon kalsın */
+ .theme-toggle{margin-left:.6rem;padding:.4rem}
+}
+@media (max-width:560px){.nav{display:none}}
+@media (max-width:359px){.brand svg{height:30px}header{gap:4px}.theme-toggle{margin-left:.25rem}}
