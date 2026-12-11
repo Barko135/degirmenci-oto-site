@@ -187,7 +187,7 @@ var started = false;
 function load() {
   if (started) return; started = true;
   // Model dosyası ve three.js aynı anda iner. Model inemezse null döner (yedek model kullanılır).
-  var model = fetch('assets/engine.bin?v=d87fba6').then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).catch(function () { return null; });
+  var model = fetch('assets/engine.bin?v=304b4f8').then(function (x) { if (!x.ok) throw 0; return x.arrayBuffer(); }).catch(function () { return null; });
   var s = document.createElement('script');
   s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   s.onload = function () { model.then(boot); };

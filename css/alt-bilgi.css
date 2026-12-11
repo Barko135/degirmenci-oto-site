@@ -24,7 +24,8 @@ footer a:focus-visible{outline:3px solid #E4E6EA;outline-offset:3px}
 .ft-bottom{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.4rem 2rem;margin-top:2rem;padding-top:1.2rem;border-top:1px solid #2C2D32}
 .ft-bottom .ft-note{margin:0;padding:0;border:0;flex:1 1 100%}   /* uyarı notu tek başına tam satır */
 .ft-copy,.ft-credit{margin:0;color:#8C8F96;font-size:.85rem}
-.ft-credit b{color:#C9CCD2;font-weight:600;letter-spacing:.02em}
+.ft-credit a{color:#C9CCD2;font-weight:600;letter-spacing:.02em;text-decoration:none}
+.ft-credit a:hover{color:#fff;text-decoration:underline}   /* tasarımcı linki: dokununca e-posta açılır */
 :root[data-theme="light"] .ft-bottom{border-top-color:var(--line)}
 
 @media (max-width:860px){.ft-top{grid-template-columns:1fr;gap:1.8rem}}
